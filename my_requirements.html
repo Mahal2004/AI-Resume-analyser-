@@ -1,0 +1,172 @@
+{% extends 'core/base.html' %}
+
+{% block title %}My Requirements - Resume Portal{% endblock %}
+
+{% block content %}
+<style>
+:root {
+    --primary-color: #2563eb;
+    --secondary-color: #1e40af;
+    --success-color: #16a34a;
+    --light-color: #f8f9fa;
+    --dark-overlay: rgba(31,41,55,0.7);
+}
+
+/* Background */
+body {
+    background: url('https://media.licdn.com/dms/image/v2/D5612AQE7-CJa02pgTA/article-cover_image-shrink_720_1280/B56ZZRKY4_GoAI-/0/1745118402763?e=2147483647&v=beta&t=a1YyZ-F_G2gGtUaHjZAm3tg_VpIHa8rBckq7u3DbrK8') no-repeat center center fixed;
+    background-size: cover;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: var(--dark-overlay);
+    z-index: -1;
+}
+
+/* Card */
+.card {
+    border: none;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.95);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+}
+
+/* Buttons */
+.btn-primary, .btn-sm {
+    border-radius: 50px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.btn-primary:hover, .btn-sm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+
+/* Skill badges */
+.skill-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    margin: 2px 2px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: #fff;
+    border-radius: 25px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: transform 0.3s;
+}
+.skill-badge:hover {
+    transform: scale(1.05);
+}
+
+/* Table hover */
+.table-hover tbody tr:hover {
+    background-color: rgba(37, 99, 235, 0.08);
+}
+
+/* Header & titles */
+h2 {
+    font-weight: 700;
+}
+.text-end a {
+    font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .skill-badge {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+    }
+}
+</style>
+
+<div class="container my-5">
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-8">
+            <h2><i class="fas fa-list"></i> My Job Requirements</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'create_requirement' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create New
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if requirements %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Title</th>
+                                <th>Required Skills</th>
+                                <th>Experience</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in requirements %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td><strong>{{ req.title }}</strong></td>
+                                    <td>
+                                        {% for skill in req.required_skills.all|slice:":3" %}
+                                            <span class="skill-badge">{{ skill.name }}</span>
+                                        {% endfor %}
+                                        {% if req.required_skills.count > 3 %}
+                                            <span class="skill-badge">+{{ req.required_skills.count|add:"-3" }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ req.min_experience }}-{{ req.max_experience }} yrs</td>
+                                    <td>{{ req.location|default:"N/A" }}</td>
+                                    <td>
+                                        {% if req.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ req.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'view_matching_resumes' req.id %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i> View Matches
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% if req.description %}
+                                <tr>
+                                    <td colspan="8" class="small text-muted">
+                                        <strong>Description:</strong> {{ req.description|truncatewords:30 }}
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle"></i> No requirements created yet.
+                    <br>
+                    <a href="{% url 'create_requirement' %}" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus"></i> Create First Requirement
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

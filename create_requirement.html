@@ -1,0 +1,177 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Create Requirement - Resume Portal{% endblock %}
+
+{% block content %}
+<style>
+:root {
+    --primary-color: #2563eb;
+    --secondary-color: #1e40af;
+    --success-color: #16a34a;
+    --danger-color: #dc2626;
+    --info-color: #3b82f6;
+    --light-color: #f8f9fa;
+    --dark-color: #1f2937;
+    --card-bg: rgba(255, 255, 255, 0.95);
+}
+
+/* Full-page background image */
+body {
+    background: url('https://media.licdn.com/dms/image/v2/D5612AQE7-CJa02pgTA/article-cover_image-shrink_720_1280/B56ZZRKY4_GoAI-/0/1745118402763?e=2147483647&v=beta&t=a1YyZ-F_G2gGtUaHjZAm3tg_VpIHa8rBckq7u3DbrK8') no-repeat center center fixed;
+    background-size: cover;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Dark overlay for readability */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(31, 41, 55, 0.65);
+    z-index: -1;
+}
+
+/* Card styling */
+.card {
+    border: none;
+    border-radius: 20px;
+    background: var(--card-bg);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    transition: transform 0.4s, box-shadow 0.4s;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+}
+
+/* Icons and headings */
+.card .fas {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+h2 {
+    font-weight: 700;
+    color: var(--secondary-color);
+}
+
+/* Form styling */
+form .form-label {
+    font-weight: 600;
+    color: #374151;
+}
+form input, form select, form textarea {
+    border-radius: 12px;
+    border: 1px solid #d1d5db;
+    padding: 10px 15px;
+    transition: border 0.3s, box-shadow 0.3s;
+}
+form input:focus, form select:focus, form textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 8px rgba(37, 99, 235, 0.2);
+}
+
+/* Card inside skills selector */
+.card .card-body {
+    background: #f1f5f9;
+    border-radius: 12px;
+}
+
+/* Buttons */
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border: none;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+.btn-outline-secondary {
+    border-radius: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-outline-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    background-color: rgba(31, 41, 55, 0.05);
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+    .card-body {
+        padding: 3rem 2rem;
+    }
+    form .row > .col-md-6 {
+        margin-bottom: 1rem;
+    }
+}
+</style>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-briefcase fa-3x mb-3"></i>
+                        <h2 class="mt-3">Create Job Requirement</h2>
+                        <p class="text-muted">Define your requirements and find matching candidates</p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Job Title</label>
+                            {{ form.title }}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Minimum Experience (Years)</label>
+                                {{ form.min_experience }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Maximum Experience (Years)</label>
+                                {{ form.max_experience }}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Location</label>
+                            {{ form.location }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            {{ form.description }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Required Skills (Select all that apply)</label>
+                            <div class="card">
+                                <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                                    {{ form.required_skills }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check"></i> Create Requirement & View Matches
+                            </button>
+                            <a href="{% url 'hr_dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

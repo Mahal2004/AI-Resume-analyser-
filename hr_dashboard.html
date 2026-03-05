@@ -1,0 +1,313 @@
+{% extends 'core/base.html' %}
+
+{% block title %}HR Dashboard - Resume Portal{% endblock %}
+
+{% block content %}
+<style>
+:root {
+    --primary-color: #2563eb;
+    --secondary-color: #1e40af;
+    --success-color: #16a34a;
+    --danger-color: #dc2626;
+    --info-color: #3b82f6;
+    --warning-color: #f59e0b;
+    --light-color: #f8f9fa;
+    --dark-color: #1f2937;
+    --card-bg: rgba(255,255,255,0.95);
+}
+
+/* Background image with overlay */
+body {
+    background: url('https://media.licdn.com/dms/image/v2/D5612AQE7-CJa02pgTA/article-cover_image-shrink_720_1280/B56ZZRKY4_GoAI-/0/1745118402763?e=2147483647&v=beta&t=a1YyZ-F_G2gGtUaHjZAm3tg_VpIHa8rBckq7u3DbrK8') no-repeat center center fixed;
+    background-size: cover;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(31,41,55,0.65);
+    z-index: -1;
+}
+
+/* Headings */
+h2 {
+    font-weight: 700;
+    color: white;
+    text-shadow: 0 3px 8px rgba(0,0,0,0.4);
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 20px;
+    background: var(--card-bg);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    transition: transform 0.4s, box-shadow 0.4s;
+}
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+}
+
+/* Alert Styling */
+.alert {
+    border-radius: 15px;
+    font-weight: 500;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+/* Quick Action Cards */
+.card.bg-primary, .card.bg-success, .card.bg-info, .card.bg-warning {
+    text-align: center;
+    color: white;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.card.bg-primary:hover, .card.bg-success:hover, .card.bg-info:hover, .card.bg-warning:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+}
+.card .card-body i {
+    font-size: 3rem;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Buttons inside cards */
+.card .btn {
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.card .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+
+/* Skill badges */
+.skill-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    margin: 2px 2px;
+    background: linear-gradient(135deg, var(--info-color), var(--primary-color));
+    color: white;
+    border-radius: 25px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: transform 0.3s;
+}
+.skill-badge:hover {
+    transform: scale(1.05);
+}
+
+/* Table Styling */
+.table-hover tbody tr:hover {
+    background-color: rgba(37,99,235,0.05);
+}
+.table thead {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card .card-body h5 {
+        font-size: 1rem;
+    }
+    .skill-badge {
+        padding: 4px 10px;
+        font-size: 0.75rem;
+    }
+}
+</style>
+
+<div class="container my-5">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2><i class="fas fa-briefcase"></i> HR Dashboard</h2>
+            <p class="text-light">Welcome, {{ profile.company_name }}!</p>
+        </div>
+    </div>
+    
+    <!-- Subscription Status -->
+    <div class="row mb-4">
+        {% if has_subscription %}
+        <div class="col-md-12">
+            <div class="alert alert-success">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h5><i class="fas fa-check-circle"></i> Active Subscription</h5>
+                        <p class="mb-0">
+                            <strong>Valid until:</strong> {{ subscription.end_date|date:"M d, Y" }} |
+                            <strong>Downloads:</strong> {{ subscription.downloads_used }} / {{ subscription.download_limit }}
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <a href="{% url 'search_resumes' %}" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Search Resumes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-md-12">
+            <div class="alert alert-warning">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h5><i class="fas fa-exclamation-triangle"></i> No Active Subscription</h5>
+                        <p class="mb-0">Subscribe now to access skill-matched candidates!</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <a href="{% url 'subscription_payment' %}" class="btn btn-success">
+                            <i class="fas fa-credit-card"></i> Subscribe Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row mb-4 g-4">
+        <div class="col-md-3">
+            <div class="card bg-primary h-100">
+                <div class="card-body">
+                    <i class="fas fa-plus-circle mb-3"></i>
+                    <h5>Create Requirement</h5>
+                    <a href="{% url 'create_requirement' %}" class="btn btn-light mt-2">Create Now</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success h-100">
+                <div class="card-body">
+                    <i class="fas fa-search mb-3"></i>
+                    <h5>Search Resumes</h5>
+                    <a href="{% url 'search_resumes' %}" class="btn btn-light mt-2">Search</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info h-100">
+                <div class="card-body">
+                    <i class="fas fa-list mb-3"></i>
+                    <h5>My Requirements</h5>
+                    <a href="{% url 'my_requirements' %}" class="btn btn-light mt-2">View All</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning h-100">
+                <div class="card-body">
+                    <i class="fas fa-building mb-3"></i>
+                    <h5>{{ profile.company_name }}</h5>
+                    <p class="mb-0 text-dark">{{ user.email }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Requirements -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-briefcase"></i> Recent Requirements</h5>
+                </div>
+                <div class="card-body">
+                    {% if requirements %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Required Skills</th>
+                                    <th>Experience</th>
+                                    <th>Created</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for req in requirements %}
+                                <tr>
+                                    <td>{{ req.title }}</td>
+                                    <td>
+                                        {% for skill in req.required_skills.all|slice:":3" %}
+                                            <span class="skill-badge">{{ skill.name }}</span>
+                                        {% endfor %}
+                                        {% if req.required_skills.count > 3 %}
+                                            <span class="skill-badge">+{{ req.required_skills.count|add:"-3" }} more</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ req.min_experience }}-{{ req.max_experience }} years</td>
+                                    <td>{{ req.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'view_matching_resumes' req.id %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i> View Matches
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle"></i> No requirements created yet.
+                        <br>
+                        <a href="{% url 'create_requirement' %}" class="btn btn-primary mt-3">
+                            <i class="fas fa-plus"></i> Create Requirement
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Downloads -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-download"></i> Recent Downloads</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_downloads %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Candidate</th>
+                                    <th>Resume</th>
+                                    <th>Downloaded</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for download in recent_downloads %}
+                                <tr>
+                                    <td>{{ download.resume.candidate.user.get_full_name }}</td>
+                                    <td>{{ download.resume.original_filename }}</td>
+                                    <td>{{ download.downloaded_at|date:"M d, Y H:i" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle"></i> No downloads yet.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

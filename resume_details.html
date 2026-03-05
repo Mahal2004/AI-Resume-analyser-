@@ -1,0 +1,158 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Resume Details - Resume Portal{% endblock %}
+
+{% block content %}
+<style>
+:root {
+    --primary-color: #2563eb;
+    --success-color: #16a34a;
+    --info-color: #0ea5e9;
+    --dark-overlay: rgba(31,41,55,0.7);
+}
+
+/* Background */
+body {
+    background: url('https://media.licdn.com/dms/image/v2/D5612AQE7-CJa02pgTA/article-cover_image-shrink_720_1280/B56ZZRKY4_GoAI-/0/1745118402763?e=2147483647&v=beta&t=a1YyZ-F_G2gGtUaHjZAm3tg_VpIHa8rBckq7u3DbrK8') no-repeat center center fixed;
+    background-size: cover;
+}
+body::before {
+    content: "";
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: var(--dark-overlay);
+    z-index: -1;
+}
+
+/* Card styling */
+.card {
+    border: none;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.95);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+}
+
+/* Buttons */
+.btn-primary, .btn-success, .btn-secondary {
+    border-radius: 50px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.btn-primary:hover, .btn-success:hover, .btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+
+/* Skill badges */
+.skill-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    margin: 3px 3px;
+    background: linear-gradient(135deg, var(--primary-color), var(--info-color));
+    color: #fff;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: transform 0.3s;
+}
+.skill-badge:hover {
+    transform: scale(1.05);
+}
+
+/* Resume content box */
+.resume-text {
+    max-height: 500px;
+    overflow-y: auto;
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+</style>
+
+<div class="container my-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-file-alt"></i> Resume Details</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="javascript:history.back()" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <a href="{% url 'download_resume' resume.id %}" class="btn btn-primary">
+                <i class="fas fa-download"></i> Download
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Candidate Info -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-user"></i> Candidate Info</h5>
+                </div>
+                <div class="card-body">
+                    <h5>{{ candidate.user.get_full_name }}</h5>
+                    <hr>
+                    <p><strong>Email:</strong><br>{{ candidate.user.email }}</p>
+                    <p><strong>Phone:</strong><br>{{ candidate.phone }}</p>
+                    <p><strong>Location:</strong><br>{{ candidate.location|default:"N/A" }}</p>
+                    <p><strong>Experience:</strong><br>{{ candidate.experience_years }} years</p>
+                    <p><strong>Current Company:</strong><br>{{ candidate.current_company|default:"N/A" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skills & Resume -->
+        <div class="col-md-8">
+            <!-- Skills -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-code"></i> Skills</h5>
+                </div>
+                <div class="card-body">
+                    {% if skills %}
+                        <div class="mb-3">
+                            <h6>Total Skills: {{ skills.count }}</h6>
+                        </div>
+                        {% for skill in skills %}
+                            <span class="skill-badge">{{ skill.name }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No skills detected in the resume.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Resume Content -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-file-text"></i> Resume Content</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>File:</strong> {{ resume.original_filename }}</p>
+                    <p><strong>Uploaded:</strong> {{ resume.upload_date|date:"M d, Y H:i" }}</p>
+                    <hr>
+                    {% if resume.extracted_text %}
+                        <div class="resume-text">
+                            {{ resume.extracted_text|truncatewords:500 }}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Text extraction not available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

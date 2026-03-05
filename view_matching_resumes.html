@@ -1,0 +1,150 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Matching Resumes - Resume Portal{% endblock %}
+
+{% block content %}
+<style>
+    /* Card Shadow & Rounded Corners */
+    .card-shadow {
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .card-header, .card-body {
+        border-radius: 15px;
+    }
+
+    /* Match Percentage Styling */
+    .match-percentage {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #007bff;
+    }
+
+    /* Skill Badge Styling */
+    .skill-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        margin: 2px;
+        border-radius: 15px;
+        background-color: #e0f0ff;
+        color: #007bff;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    /* Highlight Card Borders by Match */
+    .border-success {
+        border: 2px solid #28a745 !important;
+    }
+
+    .border-warning {
+        border: 2px solid #ffc107 !important;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 767px) {
+        .text-end {
+            text-align: center !important;
+            margin-top: 10px;
+        }
+        .d-grid {
+            gap: 10px;
+        }
+    }
+</style>
+
+<div class="container my-5">
+    <!-- Page Header -->
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-8">
+            <h2><i class="fas fa-users text-primary"></i> Matching Candidates</h2>
+            <p class="text-muted">For: <strong>{{ requirement.title }}</strong></p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'hr_dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <!-- Requirement Details Card -->
+    <div class="card card-shadow mb-4">
+        <div class="card-body">
+            <h5><i class="fas fa-info-circle text-info"></i> Requirement Details</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Experience:</strong> {{ requirement.min_experience }}-{{ requirement.max_experience }} years</p>
+                    <p><strong>Location:</strong> {{ requirement.location|default:"Not specified" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Required Skills:</strong></p>
+                    {% for skill in requirement.required_skills.all %}
+                        <span class="skill-badge">{{ skill.name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscription Info -->
+    <div class="alert alert-info shadow-sm">
+        <i class="fas fa-download"></i> 
+        Downloads Remaining: <strong>{{ subscription.download_limit|add:"-"|add:subscription.downloads_used }}</strong> / {{ subscription.download_limit }}
+    </div>
+
+    <!-- Matching Candidates -->
+    <div class="card card-shadow">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-check-circle"></i> Found {{ total_matches }} Matching Candidates</h5>
+        </div>
+        <div class="card-body">
+            {% if matched_resumes %}
+                {% for item in matched_resumes %}
+                    <div class="card mb-3 {% if item.match_percentage >= 80 %}border-success{% elif item.match_percentage >= 50 %}border-warning{% endif %} card-shadow">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <!-- Match Percentage -->
+                                <div class="col-md-2 text-center">
+                                    <div class="match-percentage">{{ item.match_percentage }}%</div>
+                                    <small class="text-muted">Match</small>
+                                </div>
+
+                                <!-- Candidate Info -->
+                                <div class="col-md-6">
+                                    <h5>{{ item.resume.candidate.user.get_full_name }}</h5>
+                                    <p class="mb-1"><i class="fas fa-briefcase"></i> {{ item.resume.candidate.experience_years }} years experience</p>
+                                    <p class="mb-1"><i class="fas fa-building"></i> {{ item.resume.candidate.current_company|default:"N/A" }}</p>
+                                    <p class="mb-1"><i class="fas fa-map-marker-alt"></i> {{ item.resume.candidate.location|default:"N/A" }}</p>
+                                    <div class="mt-2">
+                                        <strong>Matched Skills:</strong><br>
+                                        {% for skill in item.matched_skills %}
+                                            <span class="skill-badge">✓ {{ skill.name }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="col-md-4 text-end">
+                                    <a href="{% url 'view_resume_details' item.resume.id %}" class="btn btn-info btn-sm mb-2 w-100">
+                                        <i class="fas fa-eye me-1"></i> View Details
+                                    </a>
+                                    <a href="{% url 'download_resume' item.resume.id %}" class="btn btn-primary btn-sm w-100">
+                                        <i class="fas fa-download me-1"></i> Download Resume
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-warning text-center shadow-sm">
+                    <i class="fas fa-exclamation-triangle"></i> No matching candidates found for this requirement.
+                    <br>
+                    <small>Try adjusting your skill requirements or creating a new requirement.</small>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

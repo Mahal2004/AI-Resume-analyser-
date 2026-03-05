@@ -1,0 +1,123 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Subscription Payment - Resume Portal{% endblock %}
+
+{% block content %}
+<style>
+    /* Card Shadows and Rounded Corners */
+    .card-shadow {
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    /* Header Icons */
+    .header-icon {
+        font-size: 3rem;
+    }
+
+    /* Skill Badges */
+    .skill-badge {
+        display: inline-block;
+        background-color: #e9f7ef;
+        color: #28a745;
+        font-weight: 500;
+        padding: 5px 10px;
+        border-radius: 15px;
+        margin: 2px 2px;
+        font-size: 0.85rem;
+    }
+
+    /* Match Percentage */
+    .match-percentage {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #198754;
+    }
+
+    /* Form Inputs */
+    input.form-control, select.form-control {
+        border-radius: 10px;
+        padding: 10px 12px;
+        border: 1px solid #ced4da;
+    }
+
+    /* Buttons */
+    .btn-lg {
+        border-radius: 10px;
+        font-size: 1.1rem;
+        padding: 12px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 767px) {
+        .text-end {
+            text-align: center !important;
+        }
+        .d-grid.gap-3 > a {
+            margin-top: 10px;
+        }
+    }
+</style>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card card-shadow">
+                <div class="card-body p-5">
+                    
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <i class="fas fa-credit-card text-success header-icon"></i>
+                        <h2 class="mt-3 fw-bold">Subscribe Now</h2>
+                        <p class="text-muted">Get full access to skill-matched candidates</p>
+                    </div>
+                    
+                    <!-- Subscription Plan -->
+                    <div class="card bg-light mb-4 card-shadow">
+                        <div class="card-body">
+                            <h4 class="text-center mb-4 fw-bold">Subscription Plan Details</h4>
+                            <div class="row align-items-center">
+                                <div class="col-md-6 text-center mb-3 mb-md-0">
+                                    <h3 class="text-primary fw-bold">₹{{ amount }}</h3>
+                                    <p class="text-muted">per year</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5 class="fw-bold">Plan Includes:</h5>
+                                    <ul class="mb-0">
+                                        <li>{{ download_limit }} Resume Downloads</li>
+                                        <li>Unlimited Skill Search</li>
+                                        <li>Advanced Filtering Options</li>
+                                        <li>Match Percentage View</li>
+                                        <li>1 Year Validity</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Form -->
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="alert alert-info mb-4 d-flex align-items-center">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <span>
+                                <strong>Note:</strong> This is a demo payment page. In production, this will integrate with Razorpay or another payment gateway.
+                            </span>
+                        </div>
+                        
+                        <div class="d-grid gap-3">
+                            <button type="submit" class="btn btn-success btn-lg fw-bold">
+                                <i class="fas fa-check-circle me-2"></i> Complete Payment (Demo)
+                            </button>
+                            <a href="{% url 'hr_dashboard' %}" class="btn btn-outline-secondary btn-lg fw-bold">
+                                <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
